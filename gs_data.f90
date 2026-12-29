@@ -8,6 +8,7 @@ module gs_data
 
   ! Variables storing command line parse success and values:
   logical :: nx_parsed, ny_parsed, problem_parsed
+  logical :: nx_valid=.true., ny_valid=.true., problem_valid=.true.
   integer :: nx, ny
   character(len=30) :: problem
   ! (this is the same character limit on values as command_line takes.)
@@ -27,12 +28,19 @@ module gs_data
 
     ! If things go wrong, print out which variables are causing the issue and stop.
     if ((nx_parsed .eqv. .false.) .or. (ny_parsed .eqv. .false.) .or. (problem_parsed .eqv. .false.)) then
-      print "(a)", "Not all necessary parameters were parsed correctly."
+      print "(a)", "Not all necessary parameters were found."
       
       ! For nx:
-      write(*,"(a,a)",advance='no') "A valid value for nx was ", trim(parsed_or_not(nx_parsed))
+      write(*,"(a,a)",advance='no') "nx was ", trim(parsed_or_not(nx_parsed))
       if (nx_parsed .eqv. .true.) then
-        print "(a,i0,a)", " as ", nx, "."
+        ! Check we have a valid (positive) value:
+        if (nx>0) then 
+          print "(a,i0,a)", " as a valid value."
+        ! Notify the user if we don't:
+        else
+          print "(a,i0,a)", ", but ", nx, " is not a valid value for this problem."
+          nx_valid=.false.
+        end if
       else
         write(*,"(a)") "."
       end if

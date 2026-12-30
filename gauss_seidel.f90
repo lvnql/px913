@@ -64,6 +64,9 @@ module gauss_seidel
     ! REQUIRES merging with Ben's code.
     ! print *, rho
     ! pass
+    do i=1,nx
+      print *, rho(i,1:ny)
+    end do
   end if
   
   ! For the single and double problems, we do change rho 
@@ -72,8 +75,8 @@ module gauss_seidel
   if (problem=="single") then
     do i=1, nx
       do j=1, ny
-        rho(i,j) = exp( -(x(i)/0.1_real64)**2 &
-                        -(y(j)/0.1_real64)**2 )
+        rho(i,j) = exp(-(x(i)/0.1_real64)**2 &
+                       -(y(j)/0.1_real64)**2)
       end do
     end do
     
@@ -82,17 +85,30 @@ module gauss_seidel
     ! TODO: deal with initial particle position and velocity.
     ! REQUIRES merging with Ben's code.
     
-    ! do i=1,nx
-      ! print *, rho(i,:)
-    ! end do
+    do i=1,nx
+      print *, rho(i,1:ny)
+    end do
   end if
   
-  
-    ! do i=1,nx
-      ! do j=1, ny
-      ! TODO: setup rho as per the sheet.
-      ! end do
-    ! end do
+  if (problem=="double") then
+    do i=1, nx
+      do j=1, ny
+        rho(i,j) = exp(-((x(i)+0.25_real64)/0.1_real64)**2  &
+                       -((y(j)+0.25_real64)/0.1_real64)**2) &
+                 + exp(-((x(i)-0.75_real64)/0.2_real64)**2  &
+                       -((y(j)-0.75_real64)/0.2_real64)**2)
+      end do
+    end do
+    
+    ! TODO: check this runs the optimal way around. I can't remember which way fortran did it.
+    
+    ! TODO: deal with initial particle position and velocity.
+    ! REQUIRES merging with Ben's code.
+    
+    do i=1,nx
+      print *, rho(i,1:ny)
+    end do
+  end if
   end subroutine init_rho
   
   ! function update_phi(i,j)

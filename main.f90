@@ -6,6 +6,6 @@ implicit none
 
 call take_inputs
 call create_arrays
-
+call init_rho
 
 endprogram

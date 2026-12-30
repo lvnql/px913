@@ -11,14 +11,15 @@ module gauss_seidel
   real(kind=real64), dimension(:,:), allocatable :: phi, rho
   real(kind=real64), dimension(:), allocatable :: x, y
   real(kind=real64) :: dx, dy
-  integer :: i
+  integer :: i,j ! used as loop counters.
   
   contains 
   
   ! Allocate the axes in x and y, and the arrays for phi/rho.
   subroutine create_arrays
   
-    ! Use create_axis specifically for x and y, as suggested:
+    ! Use create_axis specifically for x and y, as suggested.
+    ! This also gives us dx and dy due to how create_axis works.
     call create_axis(axis=x, nels=nx, axis_range=(/-1.0_real64,1.0_real64/), nghosts=1, delta=dx)
     
     if (.not. allocated(x)) then
@@ -32,11 +33,6 @@ module gauss_seidel
       print "(a)", "Array for y-axis failed to allocate. Stopping..."
       stop
     end if
-    
-    ! print *, "dx=", dx
-    ! print *, x
-    ! print *, ""
-    ! print *, y
     
     ! Then for rho and phi, do the normal allocation:
     allocate(rho(1:nx+1, 1:ny+1))
@@ -53,14 +49,51 @@ module gauss_seidel
     
   end subroutine create_arrays
   
-  ! subroutine init_conds
-  ! TODO: check this runs the optimal way around. I can't remember which way fortran did it.
+  ! Initialise the values of phi based off what problem was chosen.
+  subroutine init_rho
+  
+  ! Initialise everything to 0 regardless of problem;
+  ! this deals with the guard cells being 0.
+  rho = 0
+  
+  ! For null, we don't need to do any further setup of rho.
+  ! Only a change in particle position and velocity is needed.
+  if (problem=="null") then
+    
+    ! TODO: deal with initial particle position and velocity.
+    ! REQUIRES merging with Ben's code.
+    ! print *, rho
+    ! pass
+  end if
+  
+  ! For the single and double problems, we do change rho 
+  ! inside the domain, using values out of the x and y arrays.
+  
+  if (problem=="single") then
+    do i=1, nx
+      do j=1, ny
+        rho(i,j) = exp( -(x(i)/0.1_real64)**2 &
+                        -(y(j)/0.1_real64)**2 )
+      end do
+    end do
+    
+    ! TODO: check this runs the optimal way around. I can't remember which way fortran did it.
+    
+    ! TODO: deal with initial particle position and velocity.
+    ! REQUIRES merging with Ben's code.
+    
+    ! do i=1,nx
+      ! print *, rho(i,:)
+    ! end do
+  end if
+  
+  
     ! do i=1,nx
       ! do j=1, ny
       ! TODO: setup rho as per the sheet.
       ! end do
     ! end do
-  ! end subroutine init_conds
+  end subroutine init_rho
   
   ! function update_phi(i,j)
   

@@ -1,6 +1,9 @@
+! Deals with the Gauss Seidel side of the problem. Sets up 
+
 module gauss_seidel
   use gs_data  ! To access nx, ny, and the initial conditions.
-  use domain_tools ! As given and suggested in the brief.
+  use domain_tools
+  ! For axes, as given and suggested in the brief.
   implicit none
 
   ! rho: charge density at each point in our grid
@@ -12,31 +15,52 @@ module gauss_seidel
   
   contains 
   
-  ! TODO: rename this subroutine to something sensible that does not clash with the one in create_axis.
-  subroutine uhhh
-  ! First allocate nx points to the x axis array:
-    ! allocate(x(nx+1))
-    ! create_axes
-  ! TODO: check whether you need to allcoate yourself and if this is correct 
-    call create_axis(axis=x, nels=nx, axis_range=(/-1.0_real64,1.0_real64/), nghosts=.true., delta=dx)
-    call create_axis(axis=y, nels=ny, axis_range=(/-1.0_real64,1.0_real64/), nghosts=.true., delta=dy)
-  ! TODO: check if these are both allocated correctly.
-
-    
-  ! TODO: allocate phi and rho correctly:
-  ! TODO: check both are allocated correctly
-    allocate(phi(1:nx+1, 1:ny+1))
-    allocate(rho(1:nx+1, 1:ny+1))
-  end subroutine uhhh
+  ! Allocate the axes in x and y, and the arrays for phi/rho.
+  subroutine create_arrays
   
-  subroutine init_conds
+    ! Use create_axis specifically for x and y, as suggested:
+    call create_axis(axis=x, nels=nx, axis_range=(/-1.0_real64,1.0_real64/), nghosts=1, delta=dx)
+    
+    if (.not. allocated(x)) then
+      print "(a)", "Array for x-axis failed to allocate. Stopping..."
+      stop
+    end if
+    
+    call create_axis(axis=y, nels=ny, axis_range=(/-1.0_real64,1.0_real64/), nghosts=1, delta=dy)
+    
+    if (.not. allocated(y)) then
+      print "(a)", "Array for y-axis failed to allocate. Stopping..."
+      stop
+    end if
+    
+    ! print *, "dx=", dx
+    ! print *, x
+    ! print *, ""
+    ! print *, y
+    
+    ! Then for rho and phi, do the normal allocation:
+    allocate(rho(1:nx+1, 1:ny+1))
+    if (.not. allocated(rho)) then
+      print "(a)", "Array for rho failed to allocate. Stopping..."
+      stop
+    end if
+    
+    allocate(phi(1:nx+1, 1:ny+1))
+    if (.not. allocated(phi)) then
+      print "(a)", "Array for phi failed to allocate. Stopping..."
+      stop
+    end if
+    
+  end subroutine create_arrays
+  
+  ! subroutine init_conds
   ! TODO: check this runs the optimal way around. I can't remember which way fortran did it.
-    do i=1,nx
-      do j=1, ny
+    ! do i=1,nx
+      ! do j=1, ny
       ! TODO: setup rho as per the sheet.
-      end do
-    end do
-  end subroutine init_conds
+      ! end do
+    ! end do
+  ! end subroutine init_conds
   
   ! function update_phi(i,j)
   

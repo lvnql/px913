@@ -1,7 +1,7 @@
-module gs_data
 ! Deals with command line input of nx, ny, and the initial problem,
 ! and stores these values for later use in gauss_seidel.
 ! Written by Lynn.
+module gs_data
   use iso_fortran_env
   use command_line
   implicit none
@@ -18,7 +18,7 @@ module gs_data
   ! Deal with the relevant command line input when the program is first run:
   subroutine take_inputs
     
-    ! Take in the our parameters and store if we've got them:
+    ! Take in our parameters and store if we've got them:
     call parse_args
     nx_parsed = get_arg(name = "nx", val = nx)
     ny_parsed = get_arg(name = "ny", val = ny)
@@ -84,7 +84,8 @@ module gs_data
       end if
     end subroutine take_inputs
   
-  ! Function that helps print readable output for if an argument was parsed or not:
+  ! Function that helps print readable output ('parsed' or 'not parsed')
+  ! for if an argument was parsed or not:
   function parsed_or_not(tf)
     logical, intent(in) :: tf
     character(len=10) :: parsed_or_not

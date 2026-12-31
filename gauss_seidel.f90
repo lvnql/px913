@@ -10,7 +10,7 @@ module gauss_seidel
   ! phi: scalar potential at each point in our grid
   real(kind=real64), dimension(:,:), allocatable :: phi, rho
   real(kind=real64), dimension(:), allocatable :: x, y
-  real(kind=real64) :: initial_x, initial_y, initial_v_x, initial_v_y, x_step, y_step
+  real(kind=real64) :: initial_x, initial_y, initial_v_x, initial_v_y, dx, dy
   ! Naming convention from Ben's code. 
   ! TODO: remove this line in main when you put this module in there.
   integer :: i,j ! used as loop counters.
@@ -22,14 +22,14 @@ module gauss_seidel
   
     ! Use create_axis specifically for x and y, as suggested.
     ! This also gives us dx and dy due to how create_axis works.
-    call create_axis(axis=x, nels=nx, axis_range=(/-1.0_real64,1.0_real64/), nghosts=1, delta=x_step)
+    call create_axis(axis=x, nels=nx, axis_range=(/-1.0_real64,1.0_real64/), nghosts=1, delta=dx)
     
     if (.not. allocated(x)) then
       print "(a)", "Array for x-axis failed to allocate. Stopping..."
       stop
     end if
     
-    call create_axis(axis=y, nels=ny, axis_range=(/-1.0_real64,1.0_real64/), nghosts=1, delta=y_step)
+    call create_axis(axis=y, nels=ny, axis_range=(/-1.0_real64,1.0_real64/), nghosts=1, delta=dy)
     
     if (.not. allocated(y)) then
       print "(a)", "Array for y-axis failed to allocate. Stopping..."

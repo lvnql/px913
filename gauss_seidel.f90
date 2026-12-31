@@ -115,6 +115,75 @@ module gauss_seidel
   print *, initial_x, initial_y, initial_v_x, initial_v_y
   end subroutine init_rho
   
-  ! function update_phi(i,j)
+  ! Take the iterative step specified on page 3.
+  ! TODO: initialise phi to something earlier (?)
+  function update_phi(i,j)
+    integer, intent(in) :: i,j
+    ! TODO: check this because I can never fully remember intents.
+    real(kind=real64), dimension(:,:), allocatable :: update_phi
+    ! TODO: check you have your array boundaries passed in right!!!
+    
+    update_phi(i,j) = - (  rho(i,j)                 &
+                      - ( (phi(i+1,j) + phi(i-1,j)) &
+                          / (dx*dx) )               &
+                      - ( (phi(i,j+1) + phi(i,j-1)) &
+                          / (dy*dy) )  )            &
+                       / ( (2/(dx*dx)) + (2/(dy*dy)) )
+  end function update_phi
+  
+  ! Calculates the second x deriative of phi at point i,j.
+  function d_phi_2_dx(i,j)
+    integer, intent(in) :: i, j
+    ! TODO: check intents.
+    real(kind=real64) :: d_phi_2_dx
+    
+    d_phi_2_dx = ( phi(i-1,j) - 2*phi(i,j) + phi(i+1,j) ) &
+                / (dx*dx)
+  end function d_phi_2_dx
+  
+  ! Calculates the second y deriative of phi at point i,j.
+  function d_phi_2_dy(i,j)
+    integer, intent(in) :: i, j
+    ! TODO: check intents.
+    real(kind=real64) :: d_phi_2_dy
+    
+    d_phi_2_dy = ( phi(i,j-1) - 2*phi(i,j) + phi(i,j+1) ) &
+                / (dy*dy)
+  end function d_phi_2_dy
+  
+  ! Calculates the total true error.
+  ! Taken from e_tot on page 5.
+  function calc_e_tot()
+    real(kind=real64) :: calc_e_tot
+    ! TODO: check this is the right way around
+    calc_e_tot = 0
+    do i=1,nx
+      do j=1,ny
+        calc_e_tot = calc_e_tot &
+                        + abs(d_phi_2_dx(i,j) &
+                            + d_phi_2_dy(i,j) - rho(i,j))
+      end do
+    end do
+  end function calc_e_tot
+  
+  ! Calculates the second derivatives' RMS error.
+  ! Taken from d_rms on page 5.
+  ! TODO: do some warning if this is 0.
+  function calc_d_rms()
+    real(kind=real64) :: calc_d_rms
+    ! TODO: check this is the right way around
+    calc_d_rms = 0
+    do i=1,nx
+      do j=1,ny
+        calc_d_rms = calc_d_rms + d_phi_2_dx(i,j) &
+                                + d_phi_2_dy(i,j)
+      end do
+    end do
+    calc_d_rms = sqrt(calc_d_rms/(nx*ny))
+  end function calc_d_rms
+  
+  ! Do the iteration
+  ! TODO: name this better
+  ! subroutine
   
 end module
